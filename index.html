@@ -33,7 +33,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 20px 20px 82px;
+            padding: 20px 20px 84px;
             transition: background 0.6s ease;
         }
 
@@ -43,6 +43,7 @@
                 linear-gradient(180deg, rgba(5, 6, 15, 0.35) 0%, rgba(5, 6, 15, 0.65) 100%),
                 var(--main-bg-image) center / cover no-repeat fixed;
             animation: none;
+            justify-content: flex-start;
         }
 
         @keyframes gradientBG {
@@ -207,7 +208,7 @@
             transform: scale(0.96);
         }
 
-        /* ЭКРАН ВИДЕО С ЖИВОЙ СОЛЯРНОЙ/НАТАЛЬНОЙ КАРТОЙ */
+        /* ЭКРАН ВИДЕО С ЖИВОЙ КАРТОЙ */
         .video-screen {
             position: fixed;
             inset: 0;
@@ -265,11 +266,16 @@
             transform: scale(1.04);
         }
 
-        /* ГЛАВНОЕ МЕНЮ — СОХРАНЯЕМ СТИЛЬ КНОПОК */
+        /* ГЛАВНОЕ МЕНЮ — ЗАГОЛОВОК ВЫШЕ, КНОПКИ НИЖЕ */
         .menu-overlay {
             width: 100%;
             max-width: 720px;
-            padding: 20px;
+            min-height: calc(100vh - 104px);
+            padding: 8px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
             text-align: center;
             opacity: 1;
             transform: translateY(0) scale(1);
@@ -284,18 +290,40 @@
 
         .hero-header {
             font-family: 'Cinzel', 'Montserrat', serif;
-            font-size: clamp(1.5rem, 4vw, 2.35rem);
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            line-height: 1.25;
-            margin-bottom: 28px;
+            line-height: 1.15;
+            margin-top: 2px;
+            margin-bottom: 24px;
             color: #fff5f6;
             text-shadow:
                 0 2px 16px rgba(0, 0, 0, 0.95),
                 0 0 26px rgba(214, 40, 57, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-main {
+            display: block;
+            font-size: clamp(1.65rem, 5.2vw, 2.75rem);
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .hero-sub {
+            display: block;
+            font-size: clamp(0.92rem, 2.6vw, 1.35rem);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #f4d8df;
         }
 
         .menu-grid {
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: auto;
             display: grid;
             grid-template-columns: repeat(2, minmax(220px, 1fr));
             gap: 20px;
@@ -546,7 +574,7 @@
             color: #3a2613;
         }
 
-        /* КНОПКА ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА ВНИЗУ ЭКРАНА */
+        /* КНОПКИ ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА EN И RU ВНИЗУ ЭКРАНА */
         .bottom-lang-bar {
             position: fixed;
             left: 0;
@@ -555,33 +583,42 @@
             z-index: 50;
             display: flex;
             justify-content: center;
+            gap: 12px;
             pointer-events: none;
         }
 
-        .lang-toggle-btn {
+        .lang-btn {
             pointer-events: auto;
             padding: 10px 22px;
             border-radius: 999px;
-            border: 1px solid rgba(224, 170, 255, 0.55);
-            background: rgba(14, 10, 26, 0.72);
+            border: 1px solid rgba(224, 170, 255, 0.42);
+            background: rgba(14, 10, 26, 0.68);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            color: #f7f4ff;
+            color: #cfc6e6;
             font-size: 0.88rem;
             font-weight: 800;
             letter-spacing: 0.08em;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(157, 78, 221, 0.28);
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .lang-toggle-btn:hover {
+        .lang-btn:hover {
             transform: translateY(-2px);
-            background: rgba(45, 20, 76, 0.85);
-            border-color: rgba(224, 170, 255, 0.9);
+            background: rgba(45, 20, 76, 0.82);
+            border-color: rgba(224, 170, 255, 0.85);
+            color: #ffffff;
         }
 
-        .lang-toggle-btn:active {
+        .lang-btn.active {
+            background: linear-gradient(145deg, #9d4edd, #5a189a);
+            border-color: rgba(224, 170, 255, 0.95);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(157, 78, 221, 0.48);
+        }
+
+        .lang-btn:active {
             transform: scale(0.96);
         }
 
@@ -651,7 +688,10 @@
 
     <!-- ЭКРАН 2: ВЫБОР РАЗДЕЛА -->
     <div id="menu-screen" class="menu-overlay hidden">
-        <h2 id="hero-header" class="hero-header">Solar Horoscope for Miss Dariia</h2>
+        <h2 id="hero-header" class="hero-header">
+            <span id="hero-main" class="hero-main">Solar Horoscope</span>
+            <span id="hero-sub" class="hero-sub">for Miss Dariia</span>
+        </h2>
         <div class="menu-grid">
             <button id="btn-solar-chart" class="category-btn btn-1" onclick="openSection('solarChart')">Solar Chart</button>
             <button id="btn-solar-forecast" class="category-btn btn-2" onclick="openSection('solarForecast')">Solar Forecast</button>
@@ -667,9 +707,10 @@
         <div id="section-content"></div>
     </div>
 
-    <!-- КНОПКА ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА ВНИЗУ ЭКРАНА -->
+    <!-- КНОПКИ ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА EN И RU ВНИЗУ ЭКРАНА -->
     <div class="bottom-lang-bar">
-        <button id="lang-toggle-btn" class="lang-toggle-btn" type="button" onclick="toggleLanguage()">EN</button>
+        <button id="lang-en-btn" class="lang-btn active" type="button" onclick="applyLanguage('en')">EN</button>
+        <button id="lang-ru-btn" class="lang-btn" type="button" onclick="applyLanguage('ru')">RU</button>
     </div>
 
     <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР КАРТЫ -->
@@ -692,13 +733,13 @@
                 introAlt: "Solar Horoscope for Miss Dariia",
                 playBtn: "Play ▶",
                 skipBtn: "Skip ⏭",
-                heroHeader: "Solar Horoscope for Miss Dariia",
+                heroMain: "Solar Horoscope",
+                heroSub: "for Miss Dariia",
                 btnSolarChart: "Solar Chart",
                 btnSolarForecast: "Solar Forecast",
                 btnAstroAdvice: "Astro Advice",
                 btnKeyDates: "Key Dates",
                 backLabel: "Back",
-                langBtnText: "EN",
                 solarChartTitle: "Solar Chart",
                 solarChartAlt: "Solar Return Chart",
                 solarChartCaption: "Solar return chart for the year cycle. Tap the image to view full screen.",
@@ -755,13 +796,13 @@
                 introAlt: "Солярный гороскоп для мисс Дарии",
                 playBtn: "Плей ▶",
                 skipBtn: "Skip ⏭",
-                heroHeader: "Солярный гороскоп для мисс Дарии",
+                heroMain: "Солярный гороскоп",
+                heroSub: "для мисс Дарии",
                 btnSolarChart: "Солярная карта",
                 btnSolarForecast: "Солярный прогноз",
                 btnAstroAdvice: "Астро-советы",
                 btnKeyDates: "Ключевые даты",
                 backLabel: "Назад",
-                langBtnText: "RU",
                 solarChartTitle: "Солярная карта",
                 solarChartAlt: "Солярная карта",
                 solarChartCaption: "Карта солярного цикла на год. Нажмите на изображение для просмотра во весь экран.",
@@ -836,7 +877,8 @@
 
             document.getElementById("intro-play-btn").innerText = dict.playBtn;
             document.getElementById("skip-welcome-btn").innerText = dict.skipBtn;
-            document.getElementById("hero-header").innerText = dict.heroHeader;
+            document.getElementById("hero-main").innerText = dict.heroMain;
+            document.getElementById("hero-sub").innerText = dict.heroSub;
             document.getElementById("btn-solar-chart").innerText = dict.btnSolarChart;
             document.getElementById("btn-solar-forecast").innerText = dict.btnSolarForecast;
             document.getElementById("btn-astro-advice").innerText = dict.btnAstroAdvice;
@@ -846,15 +888,12 @@
             backBtn.setAttribute("aria-label", dict.backLabel);
             backBtn.setAttribute("title", dict.backLabel);
 
-            document.getElementById("lang-toggle-btn").innerText = dict.langBtnText;
+            document.getElementById("lang-en-btn").classList.toggle("active", currentLang === "en");
+            document.getElementById("lang-ru-btn").classList.toggle("active", currentLang === "ru");
 
             if (activeSection) {
                 renderSectionContent(activeSection);
             }
-        }
-
-        function toggleLanguage() {
-            applyLanguage(currentLang === "en" ? "ru" : "en");
         }
 
         function pressNum(num) {
