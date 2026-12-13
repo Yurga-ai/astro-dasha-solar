@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Астрологический прогноз — Соляр и Натальная карта</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090614 0%, #070912 55%, #160924 100%);
+            --main-bg-image: url("media/astro_bg_main.jpg");
+            --glass: rgba(11, 10, 22, 0.62);
+            --primary: #9d4edd;
+            --accent: #e0aaff;
+            --text: #f7f4ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: gradientBG 12s ease infinite;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.6s ease;
+        }
+
+        body.main-theme {
+            background:
+                radial-gradient(circle at 50% 20%, rgba(157, 78, 221, 0.16), transparent 60%),
+                linear-gradient(180deg, rgba(5, 6, 15, 0.35) 0%, rgba(5, 6, 15, 0.65) 100%),
+                var(--main-bg-image) center / cover no-repeat fixed;
+            animation: none;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(157, 78, 221, 0.38);
+            border-radius: 26px;
+            padding: 35px 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .album-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 58px 20px 64px;
+            text-align: center;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ЭКРАН АСТРО-ДОСТУПА */
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #e0aaff;
+            letter-spacing: 0.03em;
+        }
+
+        p.subtitle {
+            color: #cfc6e6;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            transition: all 0.2s;
+        }
+
+        .dot.filled {
+            background: var(--primary);
+            transform: scale(1.2);
+            box-shadow: 0 0 14px rgba(157, 78, 221, 0.8);
+        }
+
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 75px);
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .num-btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(20, 15, 34, 0.78);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s, border-color 0.2s;
+        }
+
+        .num-btn:hover {
+            border-color: rgba(224, 170, 255, 0.72);
+        }
+
+        .num-btn:active {
+            transform: scale(0.92);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ */
+        .blackout-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            padding: 24px;
+            opacity: 0;
+            animation: dramaticFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes dramaticFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(1.04);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .intro-banner {
+            width: 100%;
+            max-width: 520px;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 0 42px rgba(157, 78, 221, 0.38);
+        }
+
+        .play-btn {
+            padding: 16px 44px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            background: linear-gradient(145deg, #9d4edd, #5a189a);
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(157, 78, 221, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 36px rgba(157, 78, 221, 0.65);
+        }
+
+        .play-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ЭКРАН ВИДЕО С ЖИВОЙ НАТАЛЬНОЙ КАРТОЙ */
+        .video-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 101;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0px);
+            transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .video-screen.fading-out {
+            opacity: 0;
+            transform: scale(1.08);
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
+        .welcome-video {
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 16px;
+            background: #000000;
+            box-shadow: 0 0 60px rgba(157, 78, 221, 0.28);
+        }
+
+        .skip-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 102;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(20, 16, 32, 0.78);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: background 0.2s ease, transform 0.2s ease, opacity 0.4s ease;
+        }
+
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.04);
+        }
+
+        /* ГЛАВНОЕ МЕНЮ — СОХРАНЯЕМ СТИЛЬ КНОПОК */
+        .menu-overlay {
+            width: 100%;
+            max-width: 720px;
+            padding: 20px;
+            text-align: center;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu-overlay.revealing {
+            opacity: 0;
+            transform: translateY(18px) scale(0.97);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 540px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .category-btn {
+            position: relative;
+            overflow: hidden;
+            padding: 24px 20px;
+            border-radius: 18px;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #fff5f6;
+            background: rgba(10, 6, 8, 0.22);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            cursor: pointer;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .category-btn::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -65%;
+            width: 45%;
+            height: 180%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(220, 38, 56, 0.22) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(22deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-4px);
+            background: rgba(24, 6, 10, 0.36);
+        }
+
+        .category-btn:hover::before {
+            left: 120%;
+        }
+
+        .category-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-1 {
+            border: 1px solid rgba(214, 40, 57, 0.42);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.14),
+                0 8px 24px rgba(0, 0, 0, 0.35),
+                0 0 14px rgba(177, 18, 38, 0.18);
+        }
+        .btn-1:hover {
+            border-color: rgba(239, 68, 68, 0.78);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                0 12px 28px rgba(0, 0, 0, 0.48),
+                0 0 20px rgba(214, 40, 57, 0.32);
+        }
+
+        .btn-2 {
+            border: 1px solid rgba(185, 28, 28, 0.4);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.12),
+                0 8px 24px rgba(0, 0, 0, 0.35),
+                0 0 14px rgba(153, 27, 27, 0.16);
+        }
+        .btn-2:hover {
+            border-color: rgba(220, 38, 38, 0.75);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.18),
+                0 12px 28px rgba(0, 0, 0, 0.48),
+                0 0 20px rgba(185, 28, 28, 0.3);
+        }
+
+        .btn-3 {
+            border: 1px solid rgba(148, 163, 184, 0.34);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.14),
+                0 8px 24px rgba(0, 0, 0, 0.35),
+                0 0 14px rgba(148, 163, 184, 0.12);
+        }
+        .btn-3:hover {
+            border-color: rgba(226, 232, 240, 0.68);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                0 12px 28px rgba(0, 0, 0, 0.48),
+                0 0 18px rgba(203, 213, 225, 0.22);
+        }
+
+        .btn-4 {
+            border: 1px solid rgba(190, 24, 93, 0.4);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.13),
+                0 8px 24px rgba(0, 0, 0, 0.35),
+                0 0 14px rgba(159, 18, 57, 0.18);
+        }
+        .btn-4:hover {
+            border-color: rgba(244, 63, 94, 0.75);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.18),
+                0 12px 28px rgba(0, 0, 0, 0.48),
+                0 0 20px rgba(225, 29, 72, 0.3);
+        }
+
+        /* КНОПКА НАЗАД */
+        .corner-back-btn {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 40;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(157, 78, 221, 0.55);
+            background: rgba(12, 9, 22, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #fff5f6;
+            font-size: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .corner-back-btn:hover {
+            transform: scale(1.07);
+            background: rgba(32, 16, 56, 0.7);
+            border-color: rgba(224, 170, 255, 0.85);
+        }
+
+        .album-title {
+            margin-bottom: 26px;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #f7f4ff;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
+        }
+
+        /* КАРТИНКА НАТАЛЬНОЙ КАРТЫ */
+        .natal-chart-view {
+            max-width: 740px;
+            margin: 0 auto;
+            background: rgba(13, 10, 24, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(157, 78, 221, 0.42);
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+        }
+
+        .natal-chart-view img {
+            width: 100%;
+            max-height: 72vh;
+            object-fit: contain;
+            border-radius: 14px;
+            display: block;
+            cursor: zoom-in;
+        }
+
+        .natal-chart-caption {
+            margin-top: 14px;
+            font-size: 0.98rem;
+            line-height: 1.5;
+            color: #e9e2fa;
+        }
+
+        /* СВИТКИ ДЛЯ СОЛЯРА, СОВЕТОВ И КЛЮЧЕВЫХ ДАТ */
+        .scrolls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            text-align: left;
+        }
+
+        .scroll-card {
+            position: relative;
+            background: linear-gradient(165deg, #f5ead2 0%, #ead6b0 52%, #dec496 100%);
+            color: #2b1d0e;
+            border-radius: 10px;
+            padding: 26px 22px;
+            box-shadow:
+                0 14px 30px rgba(0, 0, 0, 0.52),
+                inset 0 0 24px rgba(120, 78, 28, 0.22);
+            border-top: 6px solid #8c5a2b;
+            border-bottom: 6px solid #8c5a2b;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .scroll-card::before,
+        .scroll-card::after {
+            content: "";
+            position: absolute;
+            left: -6px;
+            right: -6px;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #5e3816, #b07a45, #5e3816);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .scroll-card::before {
+            top: -8px;
+        }
+
+        .scroll-card::after {
+            bottom: -8px;
+        }
+
+        .scroll-card:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                0 18px 36px rgba(0, 0, 0, 0.62),
+                inset 0 0 28px rgba(120, 78, 28, 0.28);
+        }
+
+        .scroll-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #6b3e19;
+            margin-bottom: 8px;
+        }
+
+        .scroll-title {
+            font-family: 'Cinzel', 'Montserrat', serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #231508;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .scroll-text {
+            font-size: 0.94rem;
+            line-height: 1.55;
+            color: #3a2613;
+        }
+
+        /* ПОЛНОЭКРАННЫЙ ПРОСМОТР НАТАЛЬНОЙ КАРТЫ */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            cursor: zoom-out;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 92vh;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: АСТРО-ДОСТУП -->
+    <div id="pin-screen" class="container">
+        <h1>Астро-доступ ✧</h1>
+        <p class="subtitle">Введите астро-код чтоб получить прогноз</p>
+
+        <div class="pin-dots" id="dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <div class="numpad">
+            <button class="num-btn" onclick="pressNum('1')">1</button>
+            <button class="num-btn" onclick="pressNum('2')">2</button>
+            <button class="num-btn" onclick="pressNum('3')">3</button>
+            <button class="num-btn" onclick="pressNum('4')">4</button>
+            <button class="num-btn" onclick="pressNum('5')">5</button>
+            <button class="num-btn" onclick="pressNum('6')">6</button>
+            <button class="num-btn" onclick="pressNum('7')">7</button>
+            <button class="num-btn" onclick="pressNum('8')">8</button>
+            <button class="num-btn" onclick="pressNum('9')">9</button>
+            <div></div>
+            <button class="num-btn" onclick="pressNum('0')">0</button>
+            <button class="num-btn" onclick="clearPin()">⌫</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 1.5: ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ -->
+    <div id="blackout-screen" class="blackout-screen hidden">
+        <img id="intro-banner" src="media/intro_astro.jpg" alt="Астрологический прогноз" class="intro-banner">
+        <button class="play-btn" onclick="startNatalVideo()">Плей ▶</button>
+    </div>
+
+    <!-- ЭКРАН 1.7: ВИДЕО С ЖИВОЙ НАТАЛЬНОЙ КАРТОЙ ЧЕЛОВЕКА -->
+    <div id="video-screen" class="video-screen hidden">
+        <button id="skip-welcome-btn" class="skip-btn" onclick="triggerNatalVideoTransition()">Skip ⏭</button>
+        <video id="natal-video" class="welcome-video" playsinline controls ontimeupdate="handleNatalVideoTimeUpdate()" onended="triggerNatalVideoTransition()"></video>
+    </div>
+
+    <!-- ЭКРАН 2: ВЫБОР РАЗДЕЛА -->
+    <div id="menu-screen" class="menu-overlay hidden">
+        <div class="menu-grid">
+            <button class="category-btn btn-1" onclick="openSection('natal')">Натальная карта</button>
+            <button class="category-btn btn-2" onclick="openSection('solar')">Солярный прогноз</button>
+            <button class="category-btn btn-3" onclick="openSection('advice')">Астро-советы</button>
+            <button class="category-btn btn-4" onclick="openSection('dates')">Ключевые даты</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: РАЗДЕЛ ПРОГНОЗА -->
+    <div id="section-screen" class="album-container hidden">
+        <button class="corner-back-btn" aria-label="Назад" onclick="goBack()">←</button>
+        <h2 id="section-title" class="album-title">Раздел</h2>
+        <div id="section-content"></div>
+    </div>
+
+    <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР НАТАЛЬНОЙ КАРТЫ -->
+    <div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Натальная карта">
+    </div>
+
+    <script>
+        const CORRECT_ASTRO_CODE = "0612";
+        const INTRO_IMAGE_SRC = "media/intro_astro.jpg";
+        const NATAL_LIVE_VIDEO_SRC = "media/natal_live_chart.mp4";
+        const MAIN_BG_IMAGE = "media/astro_bg_main.jpg";
+        const NATAL_CHART_IMAGE_SRC = "media/natal_chart.jpg";
+
+        // ==========================================
+        // СВИТКИ: СОЛЯРНЫЙ ПРОГНОЗ
+        // ==========================================
+        const solarScrolls = [
+            {
+                badge: "Свиток I • Вектор года",
+                title: "Общая энергия соляра",
+                text: "Год обновления внутреннего курса: старые сценарии уступают место осознанным решениям, где личная ценность и свобода выбора выходят на первый план."
+            },
+            {
+                badge: "Свиток II • Ресурсы и рост",
+                title: "Деньги, статус и самореализация",
+                text: "Устойчивый рост приходит через проекты, где соединяются ваш опыт и нестандартный взгляд. Хорошее время укрепить опоры и убрать лишние обязательства."
+            },
+            {
+                badge: "Свиток III • Отношения и среда",
+                title: "Люди, союзы и круг общения",
+                text: "В окружении усиливается роль честного диалога и общих смыслов. Случайные связи отсеиваются мягко, а надёжные союзы становятся глубже."
+            }
+        ];
+
+        // ==========================================
+        // СВИТКИ: АСТРО-СОВЕТЫ ПО СОЛЯРУ
+        // ==========================================
+        const astroAdviceScrolls = [
+            {
+                badge: "Совет I • Фокус внимания",
+                title: "Действуйте от ясности, а не спешки",
+                text: "Соляр поддерживает выверенные шаги. Перед крупным решением дайте себе паузу на один день — интуиция и факты сложатся в понятную картину."
+            },
+            {
+                badge: "Совет II • Энергия и ритм",
+                title: "Берегите личные границы и ресурс",
+                text: "Не берите на себя чужие задачи из чувства долга. Регулярное восстановление и тишина в графике напрямую повышают точность ваших решений."
+            },
+            {
+                badge: "Совет III • Точка опоры",
+                title: "Опирайтесь на сильные стороны натала",
+                text: "Используйте природную наблюдательность и умение видеть суть вещей — именно эти качества в текущем соляре открывают нужные двери."
+            }
+        ];
+
+        // ==========================================
+        // СВИТКИ: КЛЮЧЕВЫЕ ДАТЫ ПО СОЛЯРУ
+        // ==========================================
+        const keyDatesScrolls = [
+            {
+                badge: "Период I • Старт цикла",
+                title: "День соляра и первые 12 дней",
+                text: "Время закладки намерений на весь солярный год. Обращайте внимание на знаки, встречи и темы, которые звучат ярче всего в эти дни."
+            },
+            {
+                badge: "Период II • Поворотная точка",
+                title: "Середина солярного цикла",
+                text: "Момент подведения промежуточных итогов и корректировки маршрута: можно смело усилить то, что даёт отдачу, и отпустить лишнее."
+            },
+            {
+                badge: "Период III • Кульминация",
+                title: "Финальная треть года",
+                text: "Время заметных результатов, завершения важных процессов и подготовки фундамента к следующему витку развития."
+            }
+        ];
+
+        let currentCode = "";
+        let isTransitioningVideo = false;
+        let fadeIntervalId = null;
+
+        document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
+        document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
+
+        function pressNum(num) {
+            if (currentCode.length < 4) {
+                currentCode += num;
+                updateDots();
+                if (currentCode.length === 4) {
+                    setTimeout(checkAstroCode, 200);
+                }
+            }
+        }
+
+        function clearPin() {
+            currentCode = currentCode.slice(0, -1);
+            updateDots();
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('filled', idx < currentCode.length);
+            });
+        }
+
+        function checkAstroCode() {
+            if (currentCode === CORRECT_ASTRO_CODE) {
+                document.getElementById('pin-screen').classList.add('hidden');
+                const blackout = document.getElementById('blackout-screen');
+                blackout.classList.remove('hidden');
+                blackout.style.animation = 'none';
+                void blackout.offsetWidth;
+                blackout.style.animation = 'dramaticFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+            } else {
+                const dotsContainer = document.getElementById('dots');
+                dotsContainer.classList.add('shake');
+                setTimeout(() => {
+                    dotsContainer.classList.remove('shake');
+                    currentCode = "";
+                    updateDots();
+                }, 400);
+            }
+        }
+
+        function startNatalVideo() {
+            if (fadeIntervalId) {
+                clearInterval(fadeIntervalId);
+                fadeIntervalId = null;
+            }
+            isTransitioningVideo = false;
+
+            document.getElementById('blackout-screen').classList.add('hidden');
+            const videoScreen = document.getElementById('video-screen');
+            videoScreen.classList.remove('hidden', 'fading-out');
+
+            const videoEl = document.getElementById('natal-video');
+            videoEl.volume = 1;
+            videoEl.src = NATAL_LIVE_VIDEO_SRC;
+            videoEl.play().catch(() => {});
+        }
+
+        function fadeNatalVideoAudio(durationMs = 1100, onComplete) {
+            const videoEl = document.getElementById('natal-video');
+            if (fadeIntervalId) {
+                clearInterval(fadeIntervalId);
+                fadeIntervalId = null;
+            }
+
+            const startVolume = typeof videoEl.volume === 'number' ? videoEl.volume : 1;
+            if (startVolume <= 0.01 || videoEl.muted) {
+                videoEl.volume = 0;
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const stepTime = 45;
+            const steps = Math.max(1, Math.round(durationMs / stepTime));
+            let currentStep = 0;
+
+            fadeIntervalId = setInterval(() => {
+                currentStep++;
+                const progress = Math.min(1, currentStep / steps);
+                const eased = 1 - Math.pow(progress, 2);
+                videoEl.volume = Math.max(0, startVolume * eased);
+
+                if (progress >= 1) {
+                    clearInterval(fadeIntervalId);
+                    fadeIntervalId = null;
+                    videoEl.volume = 0;
+                    if (onComplete) onComplete();
+                }
+            }, stepTime);
+        }
+
+        function handleNatalVideoTimeUpdate() {
+            if (isTransitioningVideo) return;
+            const videoEl = document.getElementById('natal-video');
+            if (!videoEl.duration || Number.isNaN(videoEl.duration)) return;
+            const remaining = videoEl.duration - videoEl.currentTime;
+            if (remaining <= 1.2) {
+                triggerNatalVideoTransition();
+            }
+        }
+
+        function triggerNatalVideoTransition() {
+            if (isTransitioningVideo) return;
+            isTransitioningVideo = true;
+
+            const videoScreen = document.getElementById('video-screen');
+            const videoEl = document.getElementById('natal-video');
+
+            videoScreen.classList.add('fading-out');
+            fadeNatalVideoAudio(1100, () => {
+                videoEl.pause();
+                finishNatalVideo();
+            });
+        }
+
+        function finishNatalVideo() {
+            const videoEl = document.getElementById('natal-video');
+            videoEl.pause();
+            videoEl.volume = 1;
+
+            document.getElementById('video-screen').classList.add('hidden');
+            document.body.classList.add('main-theme');
+
+            const menuScreen = document.getElementById('menu-screen');
+            menuScreen.classList.add('revealing');
+            menuScreen.classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    menuScreen.classList.remove('revealing');
+                });
+            });
+
+            confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+        }
+
+        function renderScrolls(scrolls) {
+            const grid = document.createElement('div');
+            grid.className = 'scrolls-grid';
+
+            scrolls.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'scroll-card';
+                card.innerHTML = `
+                    <div class="scroll-badge">${item.badge}</div>
+                    <h3 class="scroll-title">${item.title}</h3>
+                    <p class="scroll-text">${item.text}</p>
+                `;
+                grid.appendChild(card);
+            });
+
+            return grid;
+        }
+
+        function openSection(section) {
+            const titleEl = document.getElementById('section-title');
+            const contentEl = document.getElementById('section-content');
+            contentEl.innerHTML = "";
+
+            if (section === 'natal') {
+                titleEl.innerText = "Натальная карта";
+                const box = document.createElement('div');
+                box.className = 'natal-chart-view';
+                box.innerHTML = `
+                    <img src="${NATAL_CHART_IMAGE_SRC}" alt="Натальная карта человека" onclick="openLightbox('${NATAL_CHART_IMAGE_SRC}')">
+                    <p class="natal-chart-caption">Карта рождения: положение планет, домов и ключевых аспектов. Нажмите на изображение для увеличения.</p>
+                `;
+                contentEl.appendChild(box);
+            } else if (section === 'solar') {
+                titleEl.innerText = "Солярный прогноз";
+                contentEl.appendChild(renderScrolls(solarScrolls));
+            } else if (section === 'advice') {
+                titleEl.innerText = "Астро-советы";
+                contentEl.appendChild(renderScrolls(astroAdviceScrolls));
+            } else if (section === 'dates') {
+                titleEl.innerText = "Ключевые даты";
+                contentEl.appendChild(renderScrolls(keyDatesScrolls));
+            }
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('section-screen').classList.remove('hidden');
+        }
+
+        function goBack() {
+            const videoEl = document.getElementById('natal-video');
+            if (videoEl) videoEl.pause();
+            document.getElementById('section-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            img.src = src;
+            lightbox.classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+            document.getElementById('lightbox-img').src = "";
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
