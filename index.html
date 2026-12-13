@@ -481,9 +481,16 @@
             text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
         }
 
-        /* КАРТИНКА СОЛЯРНОЙ КАРТЫ */
+        /* КАРТИНКИ СОЛЯРНОЙ КАРТЫ */
+        .natal-chart-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
         .natal-chart-view {
             max-width: 740px;
+            width: 100%;
             margin: 0 auto;
             background: rgba(13, 10, 24, 0.72);
             backdrop-filter: blur(12px);
@@ -505,8 +512,8 @@
 
         .natal-chart-caption {
             margin-top: 14px;
-            font-size: 0.98rem;
-            line-height: 1.5;
+            font-size: 1.02rem;
+            line-height: 1.6;
             color: #e9e2fa;
         }
 
@@ -1253,18 +1260,29 @@
 
             if (section === 'solarChart') {
                 const chartData = getSectionData('solarChart') || {};
-                const imgSrc = chartData.image || DEFAULT_SOLAR_CHART_IMAGE;
-                const imgAlt = chartData.alt || ui.solarChartAlt;
-                const caption = chartData.caption || ui.solarChartCaption;
+                const items = Array.isArray(chartData.items) && chartData.items.length
+                    ? chartData.items
+                    : [{
+                        image: chartData.image || DEFAULT_SOLAR_CHART_IMAGE,
+                        alt: chartData.alt || ui.solarChartAlt,
+                        caption: chartData.caption || ui.solarChartCaption
+                    }];
 
                 titleEl.innerText = ui.solarChartTitle;
-                const box = document.createElement('div');
-                box.className = 'natal-chart-view';
-                box.innerHTML = `
-                    <img src="${imgSrc}" alt="${imgAlt}" onclick="openLightbox('${imgSrc}')">
-                    <p class="natal-chart-caption">${caption}</p>
-                `;
-                contentEl.appendChild(box);
+                const stack = document.createElement('div');
+                stack.className = 'natal-chart-stack';
+
+                items.forEach(item => {
+                    const box = document.createElement('div');
+                    box.className = 'natal-chart-view';
+                    box.innerHTML = `
+                        <img src="${item.image}" alt="${item.alt || ui.solarChartAlt}" onclick="openLightbox('${item.image}')">
+                        <p class="natal-chart-caption">${item.caption || ''}</p>
+                    `;
+                    stack.appendChild(box);
+                });
+
+                contentEl.appendChild(stack);
             } else if (section === 'solarForecast') {
                 const data = getSectionData('solarForecast');
                 titleEl.innerText = ui.solarForecastTitle;
