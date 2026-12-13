@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Астрологический прогноз — Соляр и Натальная карта</title>
+    <title>Solar Horoscope for Miss Dariia</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
@@ -30,9 +30,10 @@
             animation: gradientBG 12s ease infinite;
             color: var(--text);
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 20px 20px 82px;
             transition: background 0.6s ease;
         }
 
@@ -67,7 +68,7 @@
         .album-container {
             width: 100%;
             max-width: 900px;
-            padding: 58px 20px 64px;
+            padding: 58px 20px 28px;
             text-align: center;
         }
 
@@ -206,7 +207,7 @@
             transform: scale(0.96);
         }
 
-        /* ЭКРАН ВИДЕО С ЖИВОЙ НАТАЛЬНОЙ КАРТОЙ */
+        /* ЭКРАН ВИДЕО С ЖИВОЙ СОЛЯРНОЙ/НАТАЛЬНОЙ КАРТОЙ */
         .video-screen {
             position: fixed;
             inset: 0;
@@ -279,6 +280,19 @@
         .menu-overlay.revealing {
             opacity: 0;
             transform: translateY(18px) scale(0.97);
+        }
+
+        .hero-header {
+            font-family: 'Cinzel', 'Montserrat', serif;
+            font-size: clamp(1.5rem, 4vw, 2.35rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1.25;
+            margin-bottom: 28px;
+            color: #fff5f6;
+            text-shadow:
+                0 2px 16px rgba(0, 0, 0, 0.95),
+                0 0 26px rgba(214, 40, 57, 0.35);
         }
 
         .menu-grid {
@@ -439,7 +453,7 @@
             text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
         }
 
-        /* КАРТИНКА НАТАЛЬНОЙ КАРТЫ */
+        /* КАРТИНКА СОЛЯРНОЙ КАРТЫ */
         .natal-chart-view {
             max-width: 740px;
             margin: 0 auto;
@@ -517,16 +531,6 @@
                 inset 0 0 28px rgba(120, 78, 28, 0.28);
         }
 
-        .scroll-badge {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #6b3e19;
-            margin-bottom: 8px;
-        }
-
         .scroll-title {
             font-family: 'Cinzel', 'Montserrat', serif;
             font-size: 1.15rem;
@@ -542,7 +546,46 @@
             color: #3a2613;
         }
 
-        /* ПОЛНОЭКРАННЫЙ ПРОСМОТР НАТАЛЬНОЙ КАРТЫ */
+        /* КНОПКА ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА ВНИЗУ ЭКРАНА */
+        .bottom-lang-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 18px;
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .lang-toggle-btn {
+            pointer-events: auto;
+            padding: 10px 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(224, 170, 255, 0.55);
+            background: rgba(14, 10, 26, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #f7f4ff;
+            font-size: 0.88rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(157, 78, 221, 0.28);
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .lang-toggle-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(45, 20, 76, 0.85);
+            border-color: rgba(224, 170, 255, 0.9);
+        }
+
+        .lang-toggle-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ПОЛНОЭКРАННЫЙ ПРОСМОТР КАРТЫ */
         .lightbox {
             position: fixed;
             inset: 0;
@@ -568,8 +611,8 @@
 
     <!-- ЭКРАН 1: АСТРО-ДОСТУП -->
     <div id="pin-screen" class="container">
-        <h1>Астро-доступ ✧</h1>
-        <p class="subtitle">Введите астро-код чтоб получить прогноз</p>
+        <h1 id="access-title">Astro Access ✧</h1>
+        <p id="access-subtitle" class="subtitle">Enter the astro-code to get your forecast</p>
 
         <div class="pin-dots" id="dots">
             <div class="dot"></div>
@@ -596,11 +639,11 @@
 
     <!-- ЭКРАН 1.5: ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ -->
     <div id="blackout-screen" class="blackout-screen hidden">
-        <img id="intro-banner" src="media/intro_astro.jpg" alt="Астрологический прогноз" class="intro-banner">
-        <button class="play-btn" onclick="startNatalVideo()">Плей ▶</button>
+        <img id="intro-banner" src="media/intro_astro.jpg" alt="Solar Horoscope for Miss Dariia" class="intro-banner">
+        <button id="intro-play-btn" class="play-btn" onclick="startNatalVideo()">Play ▶</button>
     </div>
 
-    <!-- ЭКРАН 1.7: ВИДЕО С ЖИВОЙ НАТАЛЬНОЙ КАРТОЙ ЧЕЛОВЕКА -->
+    <!-- ЭКРАН 1.7: ВИДЕО С ЖИВОЙ КАРТОЙ -->
     <div id="video-screen" class="video-screen hidden">
         <button id="skip-welcome-btn" class="skip-btn" onclick="triggerNatalVideoTransition()">Skip ⏭</button>
         <video id="natal-video" class="welcome-video" playsinline controls ontimeupdate="handleNatalVideoTimeUpdate()" onended="triggerNatalVideoTransition()"></video>
@@ -608,102 +651,211 @@
 
     <!-- ЭКРАН 2: ВЫБОР РАЗДЕЛА -->
     <div id="menu-screen" class="menu-overlay hidden">
+        <h2 id="hero-header" class="hero-header">Solar Horoscope for Miss Dariia</h2>
         <div class="menu-grid">
-            <button class="category-btn btn-1" onclick="openSection('natal')">Натальная карта</button>
-            <button class="category-btn btn-2" onclick="openSection('solar')">Солярный прогноз</button>
-            <button class="category-btn btn-3" onclick="openSection('advice')">Астро-советы</button>
-            <button class="category-btn btn-4" onclick="openSection('dates')">Ключевые даты</button>
+            <button id="btn-solar-chart" class="category-btn btn-1" onclick="openSection('solarChart')">Solar Chart</button>
+            <button id="btn-solar-forecast" class="category-btn btn-2" onclick="openSection('solarForecast')">Solar Forecast</button>
+            <button id="btn-astro-advice" class="category-btn btn-3" onclick="openSection('astroAdvice')">Astro Advice</button>
+            <button id="btn-key-dates" class="category-btn btn-4" onclick="openSection('keyDates')">Key Dates</button>
         </div>
     </div>
 
     <!-- ЭКРАН 3: РАЗДЕЛ ПРОГНОЗА -->
     <div id="section-screen" class="album-container hidden">
-        <button class="corner-back-btn" aria-label="Назад" onclick="goBack()">←</button>
-        <h2 id="section-title" class="album-title">Раздел</h2>
+        <button id="back-btn" class="corner-back-btn" aria-label="Back" onclick="goBack()">←</button>
+        <h2 id="section-title" class="album-title">Section</h2>
         <div id="section-content"></div>
     </div>
 
-    <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР НАТАЛЬНОЙ КАРТЫ -->
+    <!-- КНОПКА ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА ВНИЗУ ЭКРАНА -->
+    <div class="bottom-lang-bar">
+        <button id="lang-toggle-btn" class="lang-toggle-btn" type="button" onclick="toggleLanguage()">EN</button>
+    </div>
+
+    <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР КАРТЫ -->
     <div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
-        <img id="lightbox-img" src="" alt="Натальная карта">
+        <img id="lightbox-img" src="" alt="Solar Chart">
     </div>
 
     <script>
-        const CORRECT_ASTRO_CODE = "0612";
+        const CORRECT_ASTRO_CODE = "1309";
         const INTRO_IMAGE_SRC = "media/intro_astro.jpg";
         const NATAL_LIVE_VIDEO_SRC = "media/natal_live_chart.mp4";
         const MAIN_BG_IMAGE = "media/astro_bg_main.jpg";
-        const NATAL_CHART_IMAGE_SRC = "media/natal_chart.jpg";
+        const SOLAR_CHART_IMAGE_SRC = "media/natal_chart.jpg";
 
-        // ==========================================
-        // СВИТКИ: СОЛЯРНЫЙ ПРОГНОЗ
-        // ==========================================
-        const solarScrolls = [
-            {
-                badge: "Свиток I • Вектор года",
-                title: "Общая энергия соляра",
-                text: "Год обновления внутреннего курса: старые сценарии уступают место осознанным решениям, где личная ценность и свобода выбора выходят на первый план."
+        const translations = {
+            en: {
+                pageTitle: "Solar Horoscope for Miss Dariia",
+                accessTitle: "Astro Access ✧",
+                accessSubtitle: "Enter the astro-code to get your forecast",
+                introAlt: "Solar Horoscope for Miss Dariia",
+                playBtn: "Play ▶",
+                skipBtn: "Skip ⏭",
+                heroHeader: "Solar Horoscope for Miss Dariia",
+                btnSolarChart: "Solar Chart",
+                btnSolarForecast: "Solar Forecast",
+                btnAstroAdvice: "Astro Advice",
+                btnKeyDates: "Key Dates",
+                backLabel: "Back",
+                langBtnText: "EN",
+                solarChartTitle: "Solar Chart",
+                solarChartAlt: "Solar Return Chart",
+                solarChartCaption: "Solar return chart for the year cycle. Tap the image to view full screen.",
+                solarForecastTitle: "Solar Forecast",
+                astroAdviceTitle: "Astro Advice",
+                keyDatesTitle: "Key Dates",
+                solarScrolls: [
+                    {
+                        title: "Overall Energy of the Solar Year",
+                        text: "A year of renewed inner direction: old scripts give way to conscious choices where personal value and freedom of movement come first."
+                    },
+                    {
+                        title: "Growth, Status & Self-Expression",
+                        text: "Steady progress arrives through projects where experience meets a fresh perspective. A strong cycle to reinforce foundations and drop excess obligations."
+                    },
+                    {
+                        title: "Relationships & Inner Circle",
+                        text: "Honest dialogue and shared meaning take center stage around you. Passing connections fade gently while meaningful alliances grow deeper."
+                    }
+                ],
+                astroAdviceScrolls: [
+                    {
+                        title: "Act from Clarity, Not Rush",
+                        text: "The solar year favors measured steps. Before making a major move, allow a day of quiet reflection so intuition and facts align."
+                    },
+                    {
+                        title: "Protect Boundaries & Personal Energy",
+                        text: "Avoid taking on other people's burdens out of obligation. Regular recovery and unhurried space directly sharpen your decisions."
+                    },
+                    {
+                        title: "Lean into Your Core Strengths",
+                        text: "Rely on your natural perceptiveness and ability to see the essence of situations—these traits open key doors during this solar cycle."
+                    }
+                ],
+                keyDatesScrolls: [
+                    {
+                        title: "Solar Return Day & First 12 Days",
+                        text: "A setting-the-tone window for the entire solar year. Pay close attention to themes, conversations, and insights that stand out right away."
+                    },
+                    {
+                        title: "Midpoint of the Solar Cycle",
+                        text: "A checkpoint for reviewing intermediate results and refining your course: double down on what brings return and release what no longer fits."
+                    },
+                    {
+                        title: "Final Third of the Year",
+                        text: "A period of tangible outcomes, closing key chapters, and preparing solid ground for the next stage ahead."
+                    }
+                ]
             },
-            {
-                badge: "Свиток II • Ресурсы и рост",
-                title: "Деньги, статус и самореализация",
-                text: "Устойчивый рост приходит через проекты, где соединяются ваш опыт и нестандартный взгляд. Хорошее время укрепить опоры и убрать лишние обязательства."
-            },
-            {
-                badge: "Свиток III • Отношения и среда",
-                title: "Люди, союзы и круг общения",
-                text: "В окружении усиливается роль честного диалога и общих смыслов. Случайные связи отсеиваются мягко, а надёжные союзы становятся глубже."
+            ru: {
+                pageTitle: "Солярный гороскоп для мисс Дарии",
+                accessTitle: "Астро-доступ ✧",
+                accessSubtitle: "Введите астро-код чтоб получить прогноз",
+                introAlt: "Солярный гороскоп для мисс Дарии",
+                playBtn: "Плей ▶",
+                skipBtn: "Skip ⏭",
+                heroHeader: "Солярный гороскоп для мисс Дарии",
+                btnSolarChart: "Солярная карта",
+                btnSolarForecast: "Солярный прогноз",
+                btnAstroAdvice: "Астро-советы",
+                btnKeyDates: "Ключевые даты",
+                backLabel: "Назад",
+                langBtnText: "RU",
+                solarChartTitle: "Солярная карта",
+                solarChartAlt: "Солярная карта",
+                solarChartCaption: "Карта солярного цикла на год. Нажмите на изображение для просмотра во весь экран.",
+                solarForecastTitle: "Солярный прогноз",
+                astroAdviceTitle: "Астро-советы",
+                keyDatesTitle: "Ключевые даты",
+                solarScrolls: [
+                    {
+                        title: "Общая энергия солярного года",
+                        text: "Год обновления внутреннего курса: старые сценарии уступают место осознанным решениям, где личная ценность и свобода выбора выходят на первый план."
+                    },
+                    {
+                        title: "Ресурсы, статус и самореализация",
+                        text: "Устойчивый рост приходит через проекты, где соединяются ваш опыт и нестандартный взгляд. Хорошее время укрепить опоры и убрать лишние обязательства."
+                    },
+                    {
+                        title: "Отношения и круг общения",
+                        text: "В окружении усиливается роль честного диалога и общих смыслов. Случайные связи отсеиваются мягко, а надёжные союзы становятся глубже."
+                    }
+                ],
+                astroAdviceScrolls: [
+                    {
+                        title: "Действуйте от ясности, а не спешки",
+                        text: "Соляр поддерживает выверенные шаги. Перед крупным решением дайте себе паузу на один день — интуиция и факты сложатся в понятную картину."
+                    },
+                    {
+                        title: "Берегите границы и личный ресурс",
+                        text: "Не берите на себя чужие задачи из чувства долга. Регулярное восстановление и тишина в графике напрямую повышают точность ваших решений."
+                    },
+                    {
+                        title: "Опирайтесь на свои сильные стороны",
+                        text: "Используйте природную наблюдательность и умение видеть суть вещей — именно эти качества в текущем соляре открывают нужные двери."
+                    }
+                ],
+                keyDatesScrolls: [
+                    {
+                        title: "День соляра и первые 12 дней",
+                        text: "Время закладки намерений на весь солярный год. Обращайте внимание на знаки, встречи и темы, которые звучат ярче всего в эти дни."
+                    },
+                    {
+                        title: "Середина солярного цикла",
+                        text: "Момент подведения промежуточных итогов и корректировки маршрута: можно смело усилить то, что даёт отдачу, и отпустить лишнее."
+                    },
+                    {
+                        title: "Финальная треть года",
+                        text: "Время заметных результатов, завершения важных процессов и подготовки фундамента к следующему витку развития."
+                    }
+                ]
             }
-        ];
+        };
 
-        // ==========================================
-        // СВИТКИ: АСТРО-СОВЕТЫ ПО СОЛЯРУ
-        // ==========================================
-        const astroAdviceScrolls = [
-            {
-                badge: "Совет I • Фокус внимания",
-                title: "Действуйте от ясности, а не спешки",
-                text: "Соляр поддерживает выверенные шаги. Перед крупным решением дайте себе паузу на один день — интуиция и факты сложатся в понятную картину."
-            },
-            {
-                badge: "Совет II • Энергия и ритм",
-                title: "Берегите личные границы и ресурс",
-                text: "Не берите на себя чужие задачи из чувства долга. Регулярное восстановление и тишина в графике напрямую повышают точность ваших решений."
-            },
-            {
-                badge: "Совет III • Точка опоры",
-                title: "Опирайтесь на сильные стороны натала",
-                text: "Используйте природную наблюдательность и умение видеть суть вещей — именно эти качества в текущем соляре открывают нужные двери."
-            }
-        ];
-
-        // ==========================================
-        // СВИТКИ: КЛЮЧЕВЫЕ ДАТЫ ПО СОЛЯРУ
-        // ==========================================
-        const keyDatesScrolls = [
-            {
-                badge: "Период I • Старт цикла",
-                title: "День соляра и первые 12 дней",
-                text: "Время закладки намерений на весь солярный год. Обращайте внимание на знаки, встречи и темы, которые звучат ярче всего в эти дни."
-            },
-            {
-                badge: "Период II • Поворотная точка",
-                title: "Середина солярного цикла",
-                text: "Момент подведения промежуточных итогов и корректировки маршрута: можно смело усилить то, что даёт отдачу, и отпустить лишнее."
-            },
-            {
-                badge: "Период III • Кульминация",
-                title: "Финальная треть года",
-                text: "Время заметных результатов, завершения важных процессов и подготовки фундамента к следующему витку развития."
-            }
-        ];
-
+        let currentLang = "en";
+        let activeSection = null;
         let currentCode = "";
         let isTransitioningVideo = false;
         let fadeIntervalId = null;
 
         document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
         document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
+
+        function applyLanguage(lang) {
+            currentLang = lang === "ru" ? "ru" : "en";
+            const dict = translations[currentLang];
+
+            document.documentElement.lang = currentLang;
+            document.title = dict.pageTitle;
+            document.getElementById("access-title").innerText = dict.accessTitle;
+            document.getElementById("access-subtitle").innerText = dict.accessSubtitle;
+
+            const introBanner = document.getElementById("intro-banner");
+            introBanner.alt = dict.introAlt;
+
+            document.getElementById("intro-play-btn").innerText = dict.playBtn;
+            document.getElementById("skip-welcome-btn").innerText = dict.skipBtn;
+            document.getElementById("hero-header").innerText = dict.heroHeader;
+            document.getElementById("btn-solar-chart").innerText = dict.btnSolarChart;
+            document.getElementById("btn-solar-forecast").innerText = dict.btnSolarForecast;
+            document.getElementById("btn-astro-advice").innerText = dict.btnAstroAdvice;
+            document.getElementById("btn-key-dates").innerText = dict.btnKeyDates;
+
+            const backBtn = document.getElementById("back-btn");
+            backBtn.setAttribute("aria-label", dict.backLabel);
+            backBtn.setAttribute("title", dict.backLabel);
+
+            document.getElementById("lang-toggle-btn").innerText = dict.langBtnText;
+
+            if (activeSection) {
+                renderSectionContent(activeSection);
+            }
+        }
+
+        function toggleLanguage() {
+            applyLanguage(currentLang === "en" ? "ru" : "en");
+        }
 
         function pressNum(num) {
             if (currentCode.length < 4) {
@@ -849,7 +1001,6 @@
                 const card = document.createElement('article');
                 card.className = 'scroll-card';
                 card.innerHTML = `
-                    <div class="scroll-badge">${item.badge}</div>
                     <h3 class="scroll-title">${item.title}</h3>
                     <p class="scroll-text">${item.text}</p>
                 `;
@@ -859,36 +1010,42 @@
             return grid;
         }
 
-        function openSection(section) {
+        function renderSectionContent(section) {
+            const dict = translations[currentLang];
             const titleEl = document.getElementById('section-title');
             const contentEl = document.getElementById('section-content');
             contentEl.innerHTML = "";
 
-            if (section === 'natal') {
-                titleEl.innerText = "Натальная карта";
+            if (section === 'solarChart') {
+                titleEl.innerText = dict.solarChartTitle;
                 const box = document.createElement('div');
                 box.className = 'natal-chart-view';
                 box.innerHTML = `
-                    <img src="${NATAL_CHART_IMAGE_SRC}" alt="Натальная карта человека" onclick="openLightbox('${NATAL_CHART_IMAGE_SRC}')">
-                    <p class="natal-chart-caption">Карта рождения: положение планет, домов и ключевых аспектов. Нажмите на изображение для увеличения.</p>
+                    <img src="${SOLAR_CHART_IMAGE_SRC}" alt="${dict.solarChartAlt}" onclick="openLightbox('${SOLAR_CHART_IMAGE_SRC}')">
+                    <p class="natal-chart-caption">${dict.solarChartCaption}</p>
                 `;
                 contentEl.appendChild(box);
-            } else if (section === 'solar') {
-                titleEl.innerText = "Солярный прогноз";
-                contentEl.appendChild(renderScrolls(solarScrolls));
-            } else if (section === 'advice') {
-                titleEl.innerText = "Астро-советы";
-                contentEl.appendChild(renderScrolls(astroAdviceScrolls));
-            } else if (section === 'dates') {
-                titleEl.innerText = "Ключевые даты";
-                contentEl.appendChild(renderScrolls(keyDatesScrolls));
+            } else if (section === 'solarForecast') {
+                titleEl.innerText = dict.solarForecastTitle;
+                contentEl.appendChild(renderScrolls(dict.solarScrolls));
+            } else if (section === 'astroAdvice') {
+                titleEl.innerText = dict.astroAdviceTitle;
+                contentEl.appendChild(renderScrolls(dict.astroAdviceScrolls));
+            } else if (section === 'keyDates') {
+                titleEl.innerText = dict.keyDatesTitle;
+                contentEl.appendChild(renderScrolls(dict.keyDatesScrolls));
             }
+        }
 
+        function openSection(section) {
+            activeSection = section;
+            renderSectionContent(section);
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('section-screen').classList.remove('hidden');
         }
 
         function goBack() {
+            activeSection = null;
             const videoEl = document.getElementById('natal-video');
             if (videoEl) videoEl.pause();
             document.getElementById('section-screen').classList.add('hidden');
@@ -912,6 +1069,8 @@
                 closeLightbox();
             }
         });
+
+        applyLanguage("en");
     </script>
 </body>
 </html>
