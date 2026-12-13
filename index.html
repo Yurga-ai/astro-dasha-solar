@@ -266,7 +266,7 @@
             transform: scale(1.04);
         }
 
-        /* ГЛАВНОЕ МЕНЮ — ЗАГОЛОВОК ВЫШЕ, КНОПКИ НИЖЕ */
+        /* ГЛАВНОЕ МЕНЮ */
         .menu-overlay {
             width: 100%;
             max-width: 720px;
@@ -510,7 +510,7 @@
             color: #e9e2fa;
         }
 
-        /* СВИТКИ ДЛЯ СОЛЯРА, СОВЕТОВ И КЛЮЧЕВЫХ ДАТ */
+        /* СВИТКИ */
         .scrolls-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -546,13 +546,8 @@
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
         }
 
-        .scroll-card::before {
-            top: -8px;
-        }
-
-        .scroll-card::after {
-            bottom: -8px;
-        }
+        .scroll-card::before { top: -8px; }
+        .scroll-card::after { bottom: -8px; }
 
         .scroll-card:hover {
             transform: translateY(-4px);
@@ -574,9 +569,14 @@
             font-size: 0.94rem;
             line-height: 1.55;
             color: #3a2613;
+            white-space: pre-line;
         }
 
-        /* КНОПКИ ВНИЗУ СВИТКА ("СИЛЬНЫЕ СТОРОНЫ", "РИСКИ") */
+        .scroll-text.italic {
+            font-style: italic;
+        }
+
+        /* КНОПКИ ВНИЗУ СВИТКА */
         .scroll-actions {
             display: flex;
             flex-wrap: wrap;
@@ -714,7 +714,14 @@
             font-weight: 800;
         }
 
-        /* КНОПКИ ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА EN И RU ВНИЗУ ЭКРАНА */
+        .scroll-modal-note {
+            font-size: 0.84rem;
+            font-style: italic;
+            color: #5c4022;
+            line-height: 1.45;
+        }
+
+        /* КНОПКИ ПЕРЕКЛЮЧЕНИЯ ЯЗЫКА EN И RU */
         .bottom-lang-bar {
             position: fixed;
             left: 0;
@@ -869,14 +876,20 @@
         <img id="lightbox-img" src="" alt="Solar Chart">
     </div>
 
+    <!-- ПОДКЛЮЧЕНИЕ ОТДЕЛЬНЫХ ФАЙЛОВ С ТЕКСТАМИ -->
+    <script src="data/solar-chart.js"></script>
+    <script src="data/solar-forecast.js"></script>
+    <script src="data/astro-advice.js"></script>
+    <script src="data/key-dates.js"></script>
+
     <script>
         const CORRECT_ASTRO_CODE = "1309";
         const INTRO_IMAGE_SRC = "media/intro_astro.jpg";
         const NATAL_LIVE_VIDEO_SRC = "media/natal_live_chart.mp4";
         const MAIN_BG_IMAGE = "media/astro_bg_main.jpg";
-        const SOLAR_CHART_IMAGE_SRC = "media/natal_chart.jpg";
+        const DEFAULT_SOLAR_CHART_IMAGE = "media/natal_chart.jpg";
 
-        const translations = {
+        const uiTranslations = {
             en: {
                 pageTitle: "Solar Horoscope for Miss Dariia",
                 accessTitle: "Astro Access ✧",
@@ -898,100 +911,7 @@
                 solarForecastTitle: "Solar Forecast",
                 astroAdviceTitle: "Astro Advice",
                 keyDatesTitle: "Key Dates",
-                scrollDetails: {
-                    ascStrengths: {
-                        title: "Strengths",
-                        items: [
-                            {
-                                lead: "High focus and endurance:",
-                                body: "you gain the stamina to see complex, long-term tasks through to completion without turning back at the first obstacle."
-                            },
-                            {
-                                lead: "Strategic thinking and insight:",
-                                body: "it becomes easier to see the essence of processes, read hidden motives, and spot pitfalls in time."
-                            },
-                            {
-                                lead: "Ability to set boundaries:",
-                                body: "saying «no», cutting off unnecessary obligations, and protecting your own interests comes more naturally."
-                            },
-                            {
-                                lead: "Capacity for deep renewal:",
-                                body: "the year is well suited for consciously letting go of what has long outlived its usefulness (in habits, projects, or relationships) and stepping into a new level of independence."
-                            },
-                            {
-                                lead: "Inner composure:",
-                                body: "calm confidence and restraint earn respect and draw attention without unnecessary fuss."
-                            }
-                        ]
-                    },
-                    ascRisks: {
-                        title: "Risks",
-                        items: [
-                            {
-                                lead: "Tendency toward hyper-control:",
-                                body: "the urge to calculate everything and keep it under tight control can create excess inner tension and make it harder to trust circumstances."
-                            },
-                            {
-                                lead: "Guardedness and wariness:",
-                                body: "the habit of keeping plans under wraps can sometimes turn into distrust, making it harder to ask for help or share feelings openly."
-                            },
-                            {
-                                lead: "Buildup of emotional tension:",
-                                body: "Scorpio experiences events deeply, so unspoken emotions and trying to «digest everything alone» can lead to fatigue or sharp reactions."
-                            },
-                            {
-                                lead: "All-or-nothing thinking:",
-                                body: "there is a risk of seeing situations in extremes and cutting ties abruptly where a calm adjustment would be enough."
-                            }
-                        ]
-                    }
-                },
-                solarScrolls: [
-                    {
-                        title: "Ascendant at 15°21′ Scorpio",
-                        text: "Sets the tone for the entire solar year (September 2026 — September 2027): a period of inner composure, depth, rebuilding personal boundaries, and letting go of superficial decisions. Scorpio rising typically tunes you into serious inner work and the ability to act strategically without revealing all your plans ahead of time.",
-                        buttons: [
-                            { key: "ascStrengths", label: "Strengths" },
-                            { key: "ascRisks", label: "Risks" }
-                        ]
-                    },
-                    {
-                        title: "Growth, Status & Self-Expression",
-                        text: "Steady progress arrives through projects where experience meets a fresh perspective. A strong cycle to reinforce foundations and drop excess obligations."
-                    },
-                    {
-                        title: "Relationships & Inner Circle",
-                        text: "Honest dialogue and shared meaning take center stage around you. Passing connections fade gently while meaningful alliances grow deeper."
-                    }
-                ],
-                astroAdviceScrolls: [
-                    {
-                        title: "Act from Clarity, Not Rush",
-                        text: "The solar year favors measured steps. Before making a major move, allow a day of quiet reflection so intuition and facts align."
-                    },
-                    {
-                        title: "Protect Boundaries & Personal Energy",
-                        text: "Avoid taking on other people's burdens out of obligation. Regular recovery and unhurried space directly sharpen your decisions."
-                    },
-                    {
-                        title: "Lean into Your Core Strengths",
-                        text: "Rely on your natural perceptiveness and ability to see the essence of situations—these traits open key doors during this solar cycle."
-                    }
-                ],
-                keyDatesScrolls: [
-                    {
-                        title: "Solar Return Day & First 12 Days",
-                        text: "A setting-the-tone window for the entire solar year. Pay close attention to themes, conversations, and insights that stand out right away."
-                    },
-                    {
-                        title: "Midpoint of the Solar Cycle",
-                        text: "A checkpoint for reviewing intermediate results and refining your course: double down on what brings return and release what no longer fits."
-                    },
-                    {
-                        title: "Final Third of the Year",
-                        text: "A period of tangible outcomes, closing key chapters, and preparing solid ground for the next stage ahead."
-                    }
-                ]
+                emptySectionText: "Content for this section is being prepared."
             },
             ru: {
                 pageTitle: "Солярный гороскоп для мисс Дарии",
@@ -1014,105 +934,13 @@
                 solarForecastTitle: "Солярный прогноз",
                 astroAdviceTitle: "Астро-советы",
                 keyDatesTitle: "Ключевые даты",
-                scrollDetails: {
-                    ascStrengths: {
-                        title: "Сильные стороны",
-                        items: [
-                            {
-                                lead: "Высокая концентрация и выносливость:",
-                                body: "появляется ресурс доводить до конца сложные, долгие задачи и не сворачивать с пути при первых трудностях."
-                            },
-                            {
-                                lead: "Стратегическое мышление и проницательность:",
-                                body: "проще видеть суть процессов, считывать скрытые мотивы людей и вовремя замечать подводные камни."
-                            },
-                            {
-                                lead: "Умение выстраивать границы:",
-                                body: "становится легче говорить «нет», отсекать лишние обязательства и защищать свои интересы."
-                            },
-                            {
-                                lead: "Способность к глубокому обновлению:",
-                                body: "год хорошо подходит для осознанного отказа от того, что давно изжило себя (в привычках, проектах или формате общения), и выхода на новый уровень самостоятельности."
-                            },
-                            {
-                                lead: "Внутренняя собранность:",
-                                body: "спокойная уверенность и сдержанность вызывают уважение и притягивают внимание без лишней суеты."
-                            }
-                        ]
-                    },
-                    ascRisks: {
-                        title: "Риски",
-                        items: [
-                            {
-                                lead: "Склонность к гиперконтролю:",
-                                body: "желание всё просчитать и держать под контролем может создавать лишнее внутреннее напряжение и мешать доверять обстоятельствам."
-                            },
-                            {
-                                lead: "Закрытость и настороженность:",
-                                body: "привычка не раскрывать планы раньше времени иногда переходит в недоверчивость, из-за чего сложнее просить о помощи или открыто делиться переживаниями."
-                            },
-                            {
-                                lead: "Накопление эмоционального напряжения:",
-                                body: "Скорпион проживает события глубоко, поэтому невысказанные эмоции и попытка «переварить всё в себе» способны приводить к усталости или резким реакциям."
-                            },
-                            {
-                                lead: "Категоричность:",
-                                body: "риск воспринимать ситуации по принципу «всё или ничего» и рубить с плеча там, где достаточно спокойной корректировки."
-                            }
-                        ]
-                    }
-                },
-                solarScrolls: [
-                    {
-                        title: "Асцендент в 15°21′ Скорпиона",
-                        text: "Задаёт тон всего солярного года (сентябрь 2026 — сентябрь 2027): это период внутренней собранности, глубины, пересборки личных границ и отказа от поверхностных решений. Скорпион на восходе обычно настраивает на серьёзную внутреннюю работу и умение действовать стратегически, не раскрывая раньше времени все свои планы.",
-                        buttons: [
-                            { key: "ascStrengths", label: "Сильные стороны" },
-                            { key: "ascRisks", label: "Риски" }
-                        ]
-                    },
-                    {
-                        title: "Ресурсы, статус и самореализация",
-                        text: "Устойчивый рост приходит через проекты, где соединяются ваш опыт и нестандартный взгляд. Хорошее время укрепить опоры и убрать лишние обязательства."
-                    },
-                    {
-                        title: "Отношения и круг общения",
-                        text: "В окружении усиливается роль честного диалога и общих смыслов. Случайные связи отсеиваются мягко, а надёжные союзы становятся глубже."
-                    }
-                ],
-                astroAdviceScrolls: [
-                    {
-                        title: "Действуйте от ясности, а не спешки",
-                        text: "Соляр поддерживает выверенные шаги. Перед крупным решением дайте себе паузу на один день — интуиция и факты сложатся в понятную картину."
-                    },
-                    {
-                        title: "Берегите границы и личный ресурс",
-                        text: "Не берите на себя чужие задачи из чувства долга. Регулярное восстановление и тишина в графике напрямую повышают точность ваших решений."
-                    },
-                    {
-                        title: "Опирайтесь на свои сильные стороны",
-                        text: "Используйте природную наблюдательность и умение видеть суть вещей — именно эти качества в текущем соляре открывают нужные двери."
-                    }
-                ],
-                keyDatesScrolls: [
-                    {
-                        title: "День соляра и первые 12 дней",
-                        text: "Время закладки намерений на весь солярный год. Обращайте внимание на знаки, встречи и темы, которые звучат ярче всего в эти дни."
-                    },
-                    {
-                        title: "Середина солярного цикла",
-                        text: "Момент подведения промежуточных итогов и корректировки маршрута: можно смело усилить то, что даёт отдачу, и отпустить лишнее."
-                    },
-                    {
-                        title: "Финальная треть года",
-                        text: "Время заметных результатов, завершения важных процессов и подготовки фундамента к следующему витку развития."
-                    }
-                ]
+                emptySectionText: "Материалы для этого раздела скоро появятся."
             }
         };
 
         let currentLang = "en";
         let activeSection = null;
+        let activeModalSection = null;
         let activeModalKey = null;
         let currentCode = "";
         let isTransitioningVideo = false;
@@ -1121,34 +949,41 @@
         document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
         document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
 
+        function getSectionData(sectionKey) {
+            const store = window.ASTRO_DATA || {};
+            const sectionObj = store[sectionKey];
+            if (!sectionObj) return null;
+            return sectionObj[currentLang] || null;
+        }
+
         function applyLanguage(lang) {
             currentLang = lang === "ru" ? "ru" : "en";
-            const dict = translations[currentLang];
+            const ui = uiTranslations[currentLang];
 
             document.documentElement.lang = currentLang;
-            document.title = dict.pageTitle;
-            document.getElementById("access-title").innerText = dict.accessTitle;
-            document.getElementById("access-subtitle").innerText = dict.accessSubtitle;
+            document.title = ui.pageTitle;
+            document.getElementById("access-title").innerText = ui.accessTitle;
+            document.getElementById("access-subtitle").innerText = ui.accessSubtitle;
 
             const introBanner = document.getElementById("intro-banner");
-            introBanner.alt = dict.introAlt;
+            introBanner.alt = ui.introAlt;
 
-            document.getElementById("intro-play-btn").innerText = dict.playBtn;
-            document.getElementById("skip-welcome-btn").innerText = dict.skipBtn;
-            document.getElementById("hero-main").innerText = dict.heroMain;
-            document.getElementById("hero-sub").innerText = dict.heroSub;
-            document.getElementById("btn-solar-chart").innerText = dict.btnSolarChart;
-            document.getElementById("btn-solar-forecast").innerText = dict.btnSolarForecast;
-            document.getElementById("btn-astro-advice").innerText = dict.btnAstroAdvice;
-            document.getElementById("btn-key-dates").innerText = dict.btnKeyDates;
+            document.getElementById("intro-play-btn").innerText = ui.playBtn;
+            document.getElementById("skip-welcome-btn").innerText = ui.skipBtn;
+            document.getElementById("hero-main").innerText = ui.heroMain;
+            document.getElementById("hero-sub").innerText = ui.heroSub;
+            document.getElementById("btn-solar-chart").innerText = ui.btnSolarChart;
+            document.getElementById("btn-solar-forecast").innerText = ui.btnSolarForecast;
+            document.getElementById("btn-astro-advice").innerText = ui.btnAstroAdvice;
+            document.getElementById("btn-key-dates").innerText = ui.btnKeyDates;
 
             const backBtn = document.getElementById("back-btn");
-            backBtn.setAttribute("aria-label", dict.backLabel);
-            backBtn.setAttribute("title", dict.backLabel);
+            backBtn.setAttribute("aria-label", ui.backLabel);
+            backBtn.setAttribute("title", ui.backLabel);
 
             const closeBtn = document.getElementById("scroll-modal-close");
-            closeBtn.setAttribute("aria-label", dict.closeLabel);
-            closeBtn.setAttribute("title", dict.closeLabel);
+            closeBtn.setAttribute("aria-label", ui.closeLabel);
+            closeBtn.setAttribute("title", ui.closeLabel);
 
             document.getElementById("lang-en-btn").classList.toggle("active", currentLang === "en");
             document.getElementById("lang-ru-btn").classList.toggle("active", currentLang === "ru");
@@ -1156,8 +991,8 @@
             if (activeSection) {
                 renderSectionContent(activeSection);
             }
-            if (activeModalKey) {
-                renderScrollModalContent(activeModalKey);
+            if (activeModalSection && activeModalKey) {
+                renderScrollModalContent(activeModalSection, activeModalKey);
             }
         }
 
@@ -1297,9 +1132,18 @@
             confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
         }
 
-        function renderScrolls(scrolls) {
+        function renderScrolls(sectionKey, scrolls) {
+            const ui = uiTranslations[currentLang];
             const grid = document.createElement('div');
             grid.className = 'scrolls-grid';
+
+            if (!Array.isArray(scrolls) || scrolls.length === 0) {
+                const emptyCard = document.createElement('article');
+                emptyCard.className = 'scroll-card';
+                emptyCard.innerHTML = `<p class="scroll-text">${ui.emptySectionText}</p>`;
+                grid.appendChild(emptyCard);
+                return grid;
+            }
 
             scrolls.forEach(item => {
                 const card = document.createElement('article');
@@ -1311,6 +1155,7 @@
 
                 const textEl = document.createElement('p');
                 textEl.className = 'scroll-text';
+                if (item.italic) textEl.classList.add('italic');
                 textEl.innerText = item.text;
 
                 card.appendChild(titleEl);
@@ -1325,7 +1170,7 @@
                         btn.type = 'button';
                         btn.className = 'scroll-action-btn';
                         btn.innerText = btnData.label;
-                        btn.addEventListener('click', () => openScrollModal(btnData.key));
+                        btn.addEventListener('click', () => openScrollModal(sectionKey, btnData.key));
                         actions.appendChild(btn);
                     });
 
@@ -1338,9 +1183,9 @@
             return grid;
         }
 
-        function renderScrollModalContent(detailKey) {
-            const dict = translations[currentLang];
-            const detail = dict.scrollDetails && dict.scrollDetails[detailKey];
+        function renderScrollModalContent(sectionKey, detailKey) {
+            const sectionData = getSectionData(sectionKey);
+            const detail = sectionData && sectionData.details && sectionData.details[detailKey];
             if (!detail) return;
 
             document.getElementById('scroll-modal-title').innerText = detail.title;
@@ -1349,21 +1194,32 @@
 
             detail.items.forEach(entry => {
                 const li = document.createElement('li');
-                const strong = document.createElement('strong');
-                strong.innerText = entry.lead + " ";
-                li.appendChild(strong);
-                li.appendChild(document.createTextNode(entry.body));
+                if (entry.note) {
+                    li.className = 'scroll-modal-note';
+                    li.innerText = entry.note;
+                } else {
+                    if (entry.lead) {
+                        const strong = document.createElement('strong');
+                        strong.innerText = entry.lead + " ";
+                        li.appendChild(strong);
+                    }
+                    if (entry.body) {
+                        li.appendChild(document.createTextNode(entry.body));
+                    }
+                }
                 listEl.appendChild(li);
             });
         }
 
-        function openScrollModal(detailKey) {
+        function openScrollModal(sectionKey, detailKey) {
+            activeModalSection = sectionKey;
             activeModalKey = detailKey;
-            renderScrollModalContent(detailKey);
+            renderScrollModalContent(sectionKey, detailKey);
             document.getElementById('scroll-modal').classList.remove('hidden');
         }
 
         function closeScrollModal() {
+            activeModalSection = null;
             activeModalKey = null;
             document.getElementById('scroll-modal').classList.add('hidden');
         }
@@ -1375,29 +1231,37 @@
         }
 
         function renderSectionContent(section) {
-            const dict = translations[currentLang];
+            const ui = uiTranslations[currentLang];
             const titleEl = document.getElementById('section-title');
             const contentEl = document.getElementById('section-content');
             contentEl.innerHTML = "";
 
             if (section === 'solarChart') {
-                titleEl.innerText = dict.solarChartTitle;
+                const chartData = getSectionData('solarChart') || {};
+                const imgSrc = chartData.image || DEFAULT_SOLAR_CHART_IMAGE;
+                const imgAlt = chartData.alt || ui.solarChartAlt;
+                const caption = chartData.caption || ui.solarChartCaption;
+
+                titleEl.innerText = ui.solarChartTitle;
                 const box = document.createElement('div');
                 box.className = 'natal-chart-view';
                 box.innerHTML = `
-                    <img src="${SOLAR_CHART_IMAGE_SRC}" alt="${dict.solarChartAlt}" onclick="openLightbox('${SOLAR_CHART_IMAGE_SRC}')">
-                    <p class="natal-chart-caption">${dict.solarChartCaption}</p>
+                    <img src="${imgSrc}" alt="${imgAlt}" onclick="openLightbox('${imgSrc}')">
+                    <p class="natal-chart-caption">${caption}</p>
                 `;
                 contentEl.appendChild(box);
             } else if (section === 'solarForecast') {
-                titleEl.innerText = dict.solarForecastTitle;
-                contentEl.appendChild(renderScrolls(dict.solarScrolls));
+                const data = getSectionData('solarForecast');
+                titleEl.innerText = ui.solarForecastTitle;
+                contentEl.appendChild(renderScrolls('solarForecast', data ? data.scrolls : []));
             } else if (section === 'astroAdvice') {
-                titleEl.innerText = dict.astroAdviceTitle;
-                contentEl.appendChild(renderScrolls(dict.astroAdviceScrolls));
+                const data = getSectionData('astroAdvice');
+                titleEl.innerText = ui.astroAdviceTitle;
+                contentEl.appendChild(renderScrolls('astroAdvice', data ? data.scrolls : []));
             } else if (section === 'keyDates') {
-                titleEl.innerText = dict.keyDatesTitle;
-                contentEl.appendChild(renderScrolls(dict.keyDatesScrolls));
+                const data = getSectionData('keyDates');
+                titleEl.innerText = ui.keyDatesTitle;
+                contentEl.appendChild(renderScrolls('keyDates', data ? data.scrolls : []));
             }
         }
 
