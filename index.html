@@ -593,6 +593,16 @@
             color: #d6c9f0;
         }
 
+        .scroll-note {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(224, 170, 255, 0.16);
+            font-size: 0.84rem;
+            font-style: italic;
+            line-height: 1.5;
+            color: #cbbbe6;
+        }
+
         /* КНОПКИ ВНИЗУ СВИТКА */
         .scroll-actions {
             display: flex;
@@ -1182,6 +1192,13 @@
 
                 card.appendChild(titleEl);
                 card.appendChild(textEl);
+
+                if (item.note) {
+                    const noteEl = document.createElement('p');
+                    noteEl.className = 'scroll-note';
+                    noteEl.innerText = item.note;
+                    card.appendChild(noteEl);
+                }
 
                 if (Array.isArray(item.buttons) && item.buttons.length > 0) {
                     const actions = document.createElement('div');
